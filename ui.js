@@ -11,13 +11,42 @@
 });
 
 // Make the result section disappear when changing relevant input fields
+function hideResults() {
+    document.getElementById("results").style.display = "none";
+    document.getElementById("warn").hidden = true;
+}
 for (var element of document.getElementById("relevant_for_clientconfig").getElementsByTagName("input")) {
-    document.getElementById(element.id).setAttribute('onbeforeinput', 'getElementById("results").setAttribute("style", "display: none")');
+    element.addEventListener("beforeinput", hideResults);
+}
+
+// Parse "a.b.c.d[/len]" into [address as number, prefix length]; null if not IPv4.
+function parseV4(s) {
+    let m = s.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)(?:\/(\d+))?$/);
+    if (!m || m.slice(1, 5).some(o => o > 255) || m[5] > 32) return null;
+    let o = m.slice(1, 5).map(Number);
+    return [((o[0] * 256 + o[1]) * 256 + o[2]) * 256 + o[3], m[5] === undefined ? 32 : +m[5]];
+}
+
+// True if client [address, prefix length] lies entirely within subnet [address, prefix length].
+function inSubnet(client, subnet) {
+    let [clientAddr, clientLen] = client;
+    let [subnetAddr, subnetLen] = subnet;
+    if (subnetLen > clientLen) return false;
+    let blockSize = 2 ** (32 - subnetLen);
+    return Math.floor(clientAddr / blockSize) == Math.floor(subnetAddr / blockSize);
+}
+
+// True if some client address (IPv4 only) is not within any allowed subnet.
+function clientOutsideAllowed() {
+    let allowed = document.getElementById("aa").value.split(",").map(parseV4).filter(Boolean);
+    return document.getElementById("ca").value.split(",").map(parseV4)
+        .some(c => !c || !allowed.some(a => inSubnet(c, a)));
 }
 
 function genCfg() {
     if (document.getElementById("pka").checked) genPsk();
     if (document.getElementById("cna").checked) generateCN();
+    document.getElementById("warn").hidden = !clientOutsideAllowed();
     let results = document.getElementById('results');
     results.setAttribute("style", "");
     let kp = wireguard.generateKeypair();

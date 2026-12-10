@@ -57,6 +57,11 @@
 			opacity: 0.5;
 		}
 
+		#warn {
+			background-color: rgb(255, 70, 70);
+			color: white;
+		}
+
 		#results {
 			display: none;
 			background-color: rgb(91, 241, 136);
@@ -80,7 +85,8 @@
 	<div class="adm">
 		<details>
 			<summary>Parameters</summary>
-			<form id="params" method="get">
+			<form id="params" method="get"
+				onsubmit="return !clientOutsideAllowed() || confirm('Client Address is outside the Allowed Subnets. This is intended in some setups (e.g. split tunnel), otherwise check the addresses. Save anyway?')">
 				<span id="relevant_for_clientconfig">
 					<label for="sa">Server Address</label>:<input type="text" id="sa" name="sa" value="example.com">
 					<label for="sp">Port</label>:<input type="number" id="sp" id="sp" name="sp" min="1" max="65635"
@@ -112,6 +118,9 @@
 		<p>Note: for maximum security, close all other browser tabs and all programs before
 			generating the configuration files</p>
 		<button id="genbtn" onclick="genCfg()">Generate</button>
+	</div>
+	<div id="warn" class="usr" hidden>
+		Note: Client Address is outside the Allowed Subnets. This is intended in some setups (e.g. split tunnel), otherwise check the addresses.
 	</div>
 	<div id="results" class="usr">
 		<p>You must keep the <em>client configuration</em> for yourself and send the
@@ -154,7 +163,7 @@
 			<a href="https://github.com/jcarrano/wg-keygen-notrust">GitHub Repository</a>
 		</p>
 	</div>
-	<script src="ui.js" integrity="sha256-tZM3n9wHhCy84ks5euyNYPRzbzFYUnBtJ4euoSxmDSI="
+	<script src="ui.js" integrity="sha256-u9caJ5z0brASZy37GstAIZarjExWw8K4ELW5dPoPON4="
 		crossorigin="anonymous"></script>
 </body>
 
